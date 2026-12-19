@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>استوديو سحابة نقاط ليدار المسيّرات | Drone LiDAR Point Cloud Studio</title>
+<meta name="description" content="Real drone LiDAR point cloud analysis in the browser: density, DTM/DSM/CHM grids, volume above terrain, canopy cover, checkpoint accuracy. By Programmer Mortada.">
+<style>
+:root{--bg:#070b16;--panel:rgba(255,255,255,.06);--panel2:rgba(255,255,255,.09);--line:rgba(255,255,255,.14);--txt:#eef3ff;--mut:#9fb0d0;--acc:#22d3ee;--acc2:#a78bfa;--grn:#34d399;--amb:#fbbf24;--red:#fb7185;--r:18px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:radial-gradient(1000px 500px at 85% -10%,rgba(34,211,238,.22),transparent 60%),radial-gradient(900px 500px at 0% 0%,rgba(167,139,250,.2),transparent 55%),var(--bg);color:var(--txt);line-height:1.65}
+.wrap{max-width:1180px;margin:auto;padding:18px 16px 90px}
+header.hero{display:flex;gap:18px;align-items:center;justify-content:space-between;padding:26px;border:1px solid var(--line);border-radius:24px;background:linear-gradient(135deg,rgba(34,211,238,.14),rgba(167,139,250,.12));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);overflow:hidden;position:relative}
+h1{margin:0;font-size:clamp(24px,4.5vw,40px);line-height:1.25}
+.sub{color:var(--mut);max-width:720px;margin:8px 0 0}
+.badge{display:inline-block;padding:3px 12px;border:1px solid var(--line);border-radius:999px;font-size:13px;color:var(--acc);margin-bottom:10px}
+button,select,input,textarea{font:inherit;color:var(--txt)}
+.btn{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#06121f;border:0;border-radius:12px;padding:10px 18px;font-weight:700;cursor:pointer;transition:transform .18s,filter .18s}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.1)}
+.btn.ghost{background:var(--panel2);color:var(--txt);border:1px solid var(--line)}
+.btn.small{padding:10px 14px;font-size:14px;min-height:44px}
+.langBtn{flex:none}
+.droneSvg{width:150px;height:110px;flex:none}
+.rotor{transform-origin:center;animation:spin .5s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.pulse{animation:pulse 1.8s ease-out infinite;transform-origin:center}
+@keyframes pulse{0%{opacity:.9;transform:scale(.4)}100%{opacity:0;transform:scale(1.6)}}
+.bob{animation:bob 3s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+section.card{margin-top:18px;padding:20px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+h2{margin:0 0 6px;font-size:21px}h3{margin:0 0 8px;font-size:16px}
+.hint{color:var(--mut);font-size:14px;margin:4px 0 12px}
+.dash{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:12px;margin-top:14px}
+.kpi{padding:14px;border-radius:14px;background:var(--panel2);border:1px solid var(--line);transition:transform .2s,border-color .2s}
+.kpi:hover{transform:translateY(-3px);border-color:var(--acc)}
+.kpi .v{font-size:clamp(18px,2.6vw,26px);font-weight:800;color:var(--acc);direction:ltr;text-align:start;word-break:break-all}
+.kpi .l{color:var(--mut);font-size:13px}
+.kpi .bar{height:6px;border-radius:99px;background:rgba(255,255,255,.1);margin-top:8px;overflow:hidden}
+.kpi .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--grn));border-radius:99px;transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.verdict{margin-top:14px;padding:12px 16px;border-radius:12px;border:1px solid var(--line);font-weight:700}
+.verdict.ok{background:rgba(52,211,153,.14);border-color:var(--grn)}
+.verdict.warn{background:rgba(251,191,36,.14);border-color:var(--amb)}
+.verdict.bad{background:rgba(251,113,133,.14);border-color:var(--red)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:820px){.grid2{grid-template-columns:1fr}.droneSvg{width:74px;height:56px}header.hero{padding:16px;flex-wrap:wrap}}
+label.f{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
+textarea,input[type=number],select{width:100%;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+textarea{min-height:110px;direction:ltr;text-align:left;font-family:ui-monospace,Consolas,monospace;font-size:16px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+canvas.plot{width:100%;height:auto;border:1px solid var(--line);border-radius:14px;background:#0a1020}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:start}
+td.num{font-family:ui-monospace,Consolas,monospace;direction:ltr;text-align:end}
+.classbar{display:flex;align-items:center;gap:10px;margin:7px 0;font-size:14px}
+.classbar .track{flex:1;height:14px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden}
+.classbar .fill{height:100%;border-radius:99px;transition:width .7s}
+.chk{display:flex;gap:8px;align-items:center;margin-top:14px;font-size:14px;cursor:pointer}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.legend{display:flex;justify-content:space-between;color:var(--mut);font-size:12px;direction:ltr}
+.grad{height:10px;border-radius:99px;background:linear-gradient(90deg,#1e3a8a,#0891b2,#22c55e,#eab308,#ef4444);margin-top:6px}
+footer{margin-top:22px;padding:18px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel);color:var(--mut);font-size:14px}
+footer a{color:var(--acc)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.sampleBanner{display:none;margin-top:12px;padding:10px 14px;border-radius:12px;background:rgba(251,191,36,.16);border:1px dashed var(--amb);font-weight:700}
+.err{color:var(--red);font-weight:700}
+ol li{margin:5px 0}
+/* Sabouna */
+#sabBtn{position:fixed;bottom:20px;inset-inline-end:20px;width:64px;height:64px;border-radius:50%;border:0;cursor:pointer;background:radial-gradient(circle at 32% 28%,#ff8a8a,#e11d2e 55%,#8f0f1d);box-shadow:0 10px 28px rgba(225,29,46,.5);z-index:60;transition:transform .2s}
+#sabBtn:hover{transform:scale(1.08)}
+#sabBtn .eye{position:absolute;top:22px;width:13px;height:17px;background:#fff;border-radius:50%}
+#sabBtn .eye::after{content:"";position:absolute;inset:4px 3px;background:#111;border-radius:50%;transform:translate(var(--px,0),var(--py,0))}
+#sabBtn .e1{inset-inline-start:16px}#sabBtn .e2{inset-inline-end:16px}
+#sabPanel{position:fixed;bottom:96px;inset-inline-end:20px;width:min(380px,calc(100vw - 32px));max-height:min(560px,calc(100vh - 120px));display:none;flex-direction:column;background:#0d1526;border:1px solid var(--line);border-radius:20px;z-index:61;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+#sabPanel.open{display:flex;animation:pop .25s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+.sabHead{display:flex;justify-content:space-between;align-items:center;padding:13px 16px;background:linear-gradient(135deg,rgba(225,29,46,.35),rgba(167,139,250,.25));font-weight:800}
+.sabHead button{background:none;border:0;font-size:19px;cursor:pointer;color:var(--txt)}
+#sabMsgs{padding:14px;overflow-y:auto;display:flex;flex-direction:column;gap:9px;font-size:14px}
+.msg{padding:9px 13px;border-radius:14px;max-width:88%;white-space:pre-wrap}
+.msg.bot{background:var(--panel2);align-self:flex-start}
+.msg.me{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#06121f;align-self:flex-end;font-weight:600}
+.sabChips{display:flex;gap:7px;flex-wrap:wrap;padding:0 14px 10px}
+.sabChips button{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:9px 14px;font-size:13px;cursor:pointer;min-height:40px}
+.sabChips button:hover{border-color:var(--acc)}
+.sabForm{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+.sabForm input{flex:1;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:12px;padding:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+ <div>
+  <span class="badge" id="badge"></span>
+  <h1 id="title"></h1>
+  <p class="sub" id="subtitle"></p>
+  <p class="sub" id="credit" style="color:var(--acc);font-weight:700"></p>
+ </div>
+ <svg class="droneSvg" viewBox="0 0 160 120" aria-hidden="true">
+  <g class="bob">
+   <g stroke="#22d3ee" stroke-width="3" fill="none"><path d="M45 45 L75 62 M115 45 L85 62 M45 85 L75 70 M115 85 L85 70"/></g>
+   <rect x="66" y="56" width="28" height="18" rx="7" fill="#a78bfa"/>
+   <circle cx="80" cy="78" r="6" fill="#e11d2e"/>
+   <g class="rotor" style="transform-origin:40px 40px"><ellipse cx="40" cy="40" rx="20" ry="4" fill="#22d3ee" opacity=".8"/></g>
+   <g class="rotor" style="transform-origin:120px 40px"><ellipse cx="120" cy="40" rx="20" ry="4" fill="#22d3ee" opacity=".8"/></g>
+   <g class="rotor" style="transform-origin:40px 90px"><ellipse cx="40" cy="90" rx="20" ry="4" fill="#a78bfa" opacity=".8"/></g>
+   <g class="rotor" style="transform-origin:120px 90px"><ellipse cx="120" cy="90" rx="20" ry="4" fill="#a78bfa" opacity=".8"/></g>
+  </g>
+  <g class="pulse" style="transform-origin:80px 84px"><path d="M80 84 L52 116 M80 84 L80 118 M80 84 L108 116" stroke="#34d399" stroke-width="2" fill="none"/></g>
+ </svg>
+ <button class="btn ghost langBtn" id="langBtn" type="button">English</button>
+</header>
+
+<section class="card" aria-label="dashboard">
+ <h2 id="dashTitle"></h2>
+ <p class="hint" id="dashHint"></p>
+ <div class="sampleBanner" id="sampleBanner"></div>
+ <div class="dash" id="dash"></div>
+ <div class="verdict warn" id="verdict"></div>
+</section>
+
+<section class="card">
+ <h2 id="inputTitle"></h2>
+ <p class="hint" id="inputHint"></p>
+ <div class="grid2">
+  <div>
+   <label class="f" id="pasteLabel" for="paste"></label>
+   <textarea id="paste" spellcheck="false" placeholder="x,y,z,intensity,classification&#10;0.0,0.0,12.4,120,2&#10;1.0,0.2,12.6,118,2"></textarea>
+   <div class="row">
+    <button class="btn" id="analyzeBtn" type="button"></button>
+    <button class="btn ghost" id="sampleBtn" type="button"></button>
+    <label class="btn ghost" style="cursor:pointer"><span id="uploadLabel"></span><input type="file" id="file" accept=".csv,.txt,.xyz,.pts" hidden></label>
+   </div>
+   <p class="hint" id="parseInfo"></p>
+  </div>
+  <div>
+   <label class="f" id="cellLabel" for="cell"></label>
+   <input type="number" id="cell" value="1" min="0.1" max="50" step="0.1">
+   <label class="f" id="canopyLabel" for="canopy"></label>
+   <input type="number" id="canopy" value="2" min="0.1" max="30" step="0.1">
+   <label class="f" id="colorLabel" for="colorMode"></label>
+   <select id="colorMode"></select>
+   <label class="chk"><input type="checkbox" id="outliers"> <span id="outlierLabel"></span></label>
+  </div>
+ </div>
+</section>
+
+<section class="card">
+ <h2 id="mapTitle"></h2>
+ <p class="hint" id="mapHint"></p>
+ <canvas class="plot" id="map" width="1040" height="560"></canvas>
+ <div class="grad"></div>
+ <div class="legend"><span id="legMin">—</span><span id="legMode"></span><span id="legMax">—</span></div>
+ <div class="row">
+  <button class="btn ghost small" id="pngBtn" type="button"></button>
+  <button class="btn ghost small" id="csvBtn" type="button"></button>
+  <button class="btn ghost small" id="gridBtn" type="button"></button>
+  <button class="btn ghost small" id="jsonBtn" type="button"></button>
+ </div>
+</section>
+
+<div class="grid2">
+ <section class="card">
+  <h2 id="histTitle"></h2>
+  <canvas class="plot" id="hist" width="520" height="300"></canvas>
+  <div id="classBars" style="margin-top:14px"></div>
+ </section>
+ <section class="card">
+  <h2 id="profTitle"></h2>
+  <p class="hint" id="profHint"></p>
+  <label class="f" id="axisLabel" for="axis"></label>
+  <select id="axis"></select>
+  <label class="f" id="posLabel" for="pos"></label>
+  <input type="range" id="pos" min="0" max="100" value="50" dir="ltr">
+  <canvas class="plot" id="profile" width="520" height="300"></canvas>
+ </section>
+</div>
+
+<div class="grid2">
+ <section class="card">
+  <h2 id="statsTitle"></h2>
+  <div id="statsTable"></div>
+ </section>
+ <section class="card">
+  <h2 id="chkTitle"></h2>
+  <p class="hint" id="chkHint"></p>
+  <textarea id="chk" spellcheck="false" placeholder="x,y,z_ref"></textarea>
+  <div class="row"><button class="btn ghost" id="chkBtn" type="button"></button></div>
+  <div id="chkOut" style="margin-top:12px"></div>
+ </section>
+</div>
+
+<section class="card">
+ <h2 id="howTitle"></h2>
+ <ol id="howList"></ol>
+ <p class="hint" id="honest"></p>
+</section>
+
+<footer id="foot"></footer>
+</div>
+
+<button id="sabBtn" type="button" aria-label="Sabouna AI"><span class="eye e1"></span><span class="eye e2"></span></button>
+<div id="sabPanel" role="dialog" aria-label="Sabouna AI">
+ <div class="sabHead"><span>🔴 صابونة AI · Sabouna AI</span><button id="sabClose" type="button" aria-label="close">✕</button></div>
+ <div id="sabMsgs"></div>
+ <div class="sabChips" id="sabChips"></div>
+ <form class="sabForm" id="sabForm"><input id="sabInput" autocomplete="off"><button class="btn" type="submit" id="sabSend"></button></form>
+</div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=(n,d=2)=>{if(!isFinite(n))return"—";return Number(n).toLocaleString("en-US",{maximumFractionDigits:d,minimumFractionDigits:0})};
+let lang=["ar","en"].includes(localStorage.getItem("lidar-lang"))?localStorage.getItem("lidar-lang"):"ar";
+const T={
+ar:{badge:"هندسة طائرات مسيّرة · Drone Engineering",title:"استوديو سحابة نقاط ليدار المسيّرات",subtitle:"حلّل سحابة نقاط ليدار حقيقية (XYZ/CSV) داخل متصفحك: كثافة النقاط، شبكات DTM وDSM وCHM، الحجم فوق التضاريس، الغطاء النباتي، ودقة نقاط التحقق — كلها محسوبة فعلياً من بياناتك، دون رفع أي ملف إلى خادم.",credit:"المبرمج مرتضى · Programmer Mortada",
+dashTitle:"📡 لوحة التحكم الحية",dashHint:"مؤشرات محسوبة من سحابة النقاط الحالية وتتحدث مع كل تغيير. المساحة مساحة صندوق الإحاطة، والتباعد تقدير شبكة منتظمة √(المساحة/العدد)، وحكم الجودة إرشادي استدلالي.",
+kPoints:"عدد النقاط",kDensity:"الكثافة (نقطة/م²)",kSpacing:"تباعد النقاط (م)",kArea:"المساحة (م²)",kZrange:"مدى الارتفاع (م)",kVolume:"الحجم فوق DTM (م³)",kCanopy:"غطاء فوق العتبة ٪ (خلايا ممتلئة)",kVoid:"خلايا فارغة ٪",
+vNone:"حمّل سحابة نقاط أو جرّب العيّنة المعلَّمة لتبدأ التحليل الحقيقي.",vOk:"✅ كثافة جيدة وفراغات قليلة: السحابة مناسبة لاشتقاق DTM/DSM موثوق بهذه الخلية.",vWarn:"⚠️ راجع الكثافة أو الفراغات أو حجم الخلية قبل اعتماد النماذج المشتقة.",vBad:"⛔ كثافة منخفضة جداً أو فراغات كبيرة: النماذج المشتقة غير موثوقة بهذه البيانات/الخلية.",
+inputTitle:"📥 سحابة النقاط",inputHint:"الصق أو ارفع ملف XYZ/CSV بأعمدة x,y,z (بالمتر) واختيارياً intensity وclassification (أكواد ASPRS). تُقرأ البيانات محلياً فقط وتبقى على جهازك. الحد الأقصى 250,000 نقطة.",
+pasteLabel:"الصق النقاط هنا",analyze:"حلّل النقاط",sample:"عيّنة معلَّمة للتجربة",upload:"رفع ملف",
+cellLabel:"حجم خلية الشبكة (م)",canopyLabel:"عتبة الغطاء: CHM أعلى من (م)",colorLabel:"تلوين الخريطة حسب",outlierLabel:"استبعاد شواذ الارتفاع (IQR ×1.5)",
+cZ:"الارتفاع Z",cHag:"الارتفاع فوق DTM",cInt:"الشدة Intensity",cClass:"التصنيف ASPRS",
+mapTitle:"🗺️ خريطة النقاط من الأعلى",mapHint:"كل نقطة مرسومة من بياناتك الفعلية (تُخفَّف للعرض فوق 30,000 نقطة فقط، والحسابات على الكل).",
+png:"تنزيل الخريطة PNG",csv:"النقاط النظيفة CSV",grid:"شبكة DTM/DSM/CHM CSV",json:"تقرير JSON",
+histTitle:"📊 توزيع الارتفاعات والتصنيف",profTitle:"📐 مقطع جانبي (Profile)",profHint:"شريحة حقيقية من النقاط حول خط المقطع، بعرض خليتين.",
+axisLabel:"اتجاه المقطع",axisX:"أفقي — شريحة عند Y ثابت",axisY:"عمودي — شريحة عند X ثابت",posLabel:"موضع الشريحة ٪",
+statsTitle:"🧮 إحصائيات دقيقة",chkTitle:"🎯 دقة نقاط التحقق (Checkpoints)",chkHint:"الصق نقاط تحقق مساحية x,y,z_ref وقارنها بارتفاع DTM في خليتها: RMSE وMAE والانحياز — كما في تقارير دقة ليدار الأمريكية والأوروبية.",
+chkBtn:"احسب الدقة",
+howTitle:"طريقة الاستخدام",how:["صدّر سحابة النقاط من برنامج الليدار بصيغة XYZ أو CSV بالمتر (x,y,z واختيارياً intensity,classification).","الصقها أو ارفع الملف ثم اضغط «حلّل النقاط» — أو جرّب العيّنة المعلَّمة أولاً.","اضبط حجم الخلية وعتبة الغطاء وتلوين الخريطة؛ لوحة التحكم والرسوم تتحدث فوراً.","حرّك شريحة المقطع الجانبي لفحص مبنى أو شجرة أو كومة مواد.","الصق نقاط التحقق لحساب RMSE، ثم صدّر النقاط النظيفة أو الشبكة أو التقرير."],
+honest:"صدق منهجي: DTM هنا تقريب «أدنى نقطة في الخلية» ما لم توجد نقاط أرض مصنّفة (ASPRS 2) بتغطية كافية فتُستخدم هي؛ وهو ليس تصنيف أرض احترافياً كاملاً. الحجم = مجموع (DSM−DTM)×مساحة الخلية. ملفات LAS/LAZ الثنائية غير مدعومة في المتصفح — صدّر XYZ/CSV من برنامجك. العيّنة بيانات تجريبية مولّدة ومعلَّمة بوضوح، وكل أرقامها محسوبة فعلياً منها.",
+foot:"للتواصل",phone:"هاتف",madeBy:"صُنع بواسطة المبرمج مرتضى · Programmer Mortada",
+parsed:(n,bad,src)=>`تم تحليل ${fmt(n,0)} نقطة من ${src} · أسطر مرفوضة: ${fmt(bad,0)}`,srcPaste:"اللصق",srcFile:"الملف",srcSample:"العيّنة المعلَّمة",
+noData:"لا توجد نقاط صالحة بعد. الصق x,y,z أو حمّل العيّنة.",badParse:"تعذّر العثور على أعمدة x,y,z صالحة في البيانات. تحقق من الفواصل والأعمدة.",
+trunc:"تم اقتطاع البيانات عند 250,000 نقطة.",cellAdj:c=>`كُبّرت الخلية تلقائياً إلى ${fmt(c)} م لإبقاء الشبكة ضمن 400×400.`,
+sMean:"متوسط Z",sMedian:"وسيط Z",sStd:"انحراف Z المعياري",sP5:"المئوي 5",sP95:"المئوي 95",sMin:"أدنى Z",sMax:"أعلى Z",sGrid:"الشبكة (عمود×صف)",sFilled:"خلايا ممتلئة",sDtmSrc:"مصدر DTM",sDtmGround:"أرض مصنّفة ASPRS 2 + ملء أقرب أرض للخلايا بلا أرض",sDtmLow:"أدنى نقطة بالخلية (تقريب)",sIntMean:"متوسط الشدة",sOut:"شواذ مستبعدة",
+bands:"شرائح الارتفاع فوق DTM",band1:"≤0.3م (أرضي تقريباً)",band2:"0.3–2م",band3:"2–5م",band4:">5م",clsTitle:"التصنيف ASPRS",noClass:"لا عمود تصنيف — تُعرض شرائح الارتفاع فوق DTM بدلاً منه.",
+chkNone:"لا نقاط تحقق داخل خلايا DTM ممتلئة. تحقق من الإحداثيات ونظام الإسقاط.",chkRes:(n,rmse,mae,bias,max)=>`نقاط مقارَنة: ${n} · RMSE = ${fmt(rmse,3)} م · MAE = ${fmt(mae,3)} م · الانحياز = ${fmt(bias,3)} م · أكبر خطأ = ${fmt(max,3)} م`,
+askPh:"اسأل صابونة AI…",send:"إرسال",thinking:"صابونة AI تفكّر…",unavail:"خدمة صابونة AI غير متاحة حالياً. أسئلة المشروع والبيانات تعمل محلياً.",
+sampleBanner:"⚠️ بيانات عيّنة تجريبية مولّدة معلَّمة — ليست مسحاً حقيقياً. الصق أو ارفع سحابتك لتحليلها.",vDegen:"⛔ امتداد غير كافٍ: النقاط على خط أو نقطة واحدة، فالكثافة والنماذج غير ذات معنى. حمّل سحابة بامتداد أفقي حقيقي.",chkExcl:n=>` · مستبعدة (خارج/فارغة/مرفوضة): ${n}`,profEmpty:"لا نقاط في هذه الشريحة — حرّك المنزلق أو كبّر الخلية",ptsWord:"نقطة",missingCls:"بلا تصنيف",belowBand:"<-0.3م (تحت DTM)",fileBig:"الملف كبير جداً (الحد 40MB) — قسّمه أو صدّر XYZ أصغر.",fileErr:"تعذّرت قراءة الملف.",staleNote:" (البيانات السابقة ما تزال معروضة)",sampleNote:"عيّنة كاملة محلَّلة؛ صندوق اللصق فارغ عمداً حتى لا تُحلَّل نسخة مقتطعة.",chips:["ما هذا المشروع؟","اشرح لوحة التحكم","ما كثافة نقاطي؟","ما الحجم والغطاء؟","كيف أحسب الدقة؟"]},
+en:{badge:"Drone Engineering · هندسة طائرات مسيّرة",title:"Drone LiDAR Point Cloud Studio",subtitle:"Analyze a real LiDAR point cloud (XYZ/CSV) in your browser: point density, DTM/DSM/CHM grids, volume above terrain, canopy cover and checkpoint accuracy — all computed from your data, with no file uploaded to any server.",credit:"Programmer Mortada · المبرمج مرتضى",
+dashTitle:"📡 Live Dashboard",dashHint:"Indicators computed from the current point cloud. Area is bounding-box area, spacing is a uniform-grid estimate √(area/count), and the quality verdict is heuristic guidance.",
+kPoints:"Points",kDensity:"Density (pts/m²)",kSpacing:"Point spacing (m)",kArea:"Area (m²)",kZrange:"Elevation range (m)",kVolume:"Volume above DTM (m³)",kCanopy:"Cover % (filled cells)",kVoid:"Void cells %",
+vNone:"Load a point cloud or try the labeled sample to start real analysis.",vOk:"✅ Good density and few voids: this cloud supports reliable DTM/DSM derivation at this cell size.",vWarn:"⚠️ Review density, voids or cell size before trusting the derived models.",vBad:"⛔ Very low density or large voids: derived models are unreliable with this data/cell size.",
+inputTitle:"📥 Point Cloud",inputHint:"Paste or upload XYZ/CSV with x,y,z columns (meters) and optional intensity and classification (ASPRS codes). Data is read locally only and stays on your device. Limit: 250,000 points.",
+pasteLabel:"Paste points here",analyze:"Analyze points",sample:"Labeled sample",upload:"Upload file",
+cellLabel:"Grid cell size (m)",canopyLabel:"Cover threshold: CHM above (m)",colorLabel:"Color map by",outlierLabel:"Exclude elevation outliers (IQR ×1.5)",
+cZ:"Elevation Z",cHag:"Height above DTM",cInt:"Intensity",cClass:"ASPRS class",
+mapTitle:"🗺️ Top-Down Point Map",mapHint:"Every plotted point comes from your actual data (display thins above 30,000 points only; calculations use all).",
+png:"Download map PNG",csv:"Cleaned points CSV",grid:"DTM/DSM/CHM grid CSV",json:"JSON report",
+histTitle:"📊 Elevation Distribution & Classes",profTitle:"📐 Cross-Section Profile",profHint:"A real slice of points around the profile line, two cells wide.",
+axisLabel:"Profile direction",axisX:"Horizontal — slice at fixed Y",axisY:"Vertical — slice at fixed X",posLabel:"Slice position %",
+statsTitle:"🧮 Detailed Statistics",chkTitle:"🎯 Checkpoint Accuracy",chkHint:"Paste surveyed checkpoints x,y,z_ref and compare them with the DTM height in their cell: RMSE, MAE and bias — as in US/European LiDAR accuracy reports.",
+chkBtn:"Compute accuracy",
+howTitle:"How to use",how:["Export the point cloud from your LiDAR software as XYZ or CSV in meters (x,y,z and optional intensity,classification).","Paste or upload it and press “Analyze points” — or try the labeled sample first.","Adjust cell size, cover threshold and map coloring; the dashboard and charts update instantly.","Move the profile slice to inspect a building, tree or stockpile.","Paste checkpoints to compute RMSE, then export cleaned points, the grid, or the report."],
+honest:"Method honesty: the DTM here is a lowest-point-per-cell approximation unless classified ground points (ASPRS 2) cover enough cells, in which case they are used; it is not full professional ground classification. Volume = Σ(DSM−DTM)×cell area. Binary LAS/LAZ is not supported in the browser — export XYZ/CSV from your software. The sample is generated demo data, clearly labeled, and all its numbers are really computed from it.",
+foot:"Contact",phone:"Phone",madeBy:"Made by Programmer Mortada · المبرمج مرتضى",
+parsed:(n,bad,src)=>`Analyzed ${fmt(n,0)} points from ${src} · rejected lines: ${fmt(bad,0)}`,srcPaste:"paste",srcFile:"file",srcSample:"the labeled sample",
+noData:"No valid points yet. Paste x,y,z or load the sample.",badParse:"Could not find valid x,y,z columns. Check delimiters and columns.",
+trunc:"Data truncated at 250,000 points.",cellAdj:c=>`Cell auto-enlarged to ${fmt(c)} m to keep the grid within 400×400.`,
+sMean:"Mean Z",sMedian:"Median Z",sStd:"Z std. dev.",sP5:"5th percentile",sP95:"95th percentile",sMin:"Min Z",sMax:"Max Z",sGrid:"Grid (cols×rows)",sFilled:"Filled cells",sDtmSrc:"DTM source",sDtmGround:"ASPRS 2 ground + nearest-ground fill for no-ground cells",sDtmLow:"Lowest point per cell (approx.)",sIntMean:"Mean intensity",sOut:"Outliers excluded",
+bands:"Height-above-DTM bands",band1:"≤0.3 m (near ground)",band2:"0.3–2 m",band3:"2–5 m",band4:">5 m",clsTitle:"ASPRS classification",noClass:"No classification column — height-above-DTM bands are shown instead.",
+chkNone:"No checkpoints fall inside filled DTM cells. Check coordinates and projection.",chkRes:(n,rmse,mae,bias,max)=>`Compared: ${n} · RMSE = ${fmt(rmse,3)} m · MAE = ${fmt(mae,3)} m · Bias = ${fmt(bias,3)} m · Max error = ${fmt(max,3)} m`,
+askPh:"Ask Sabouna AI…",send:"Send",thinking:"Sabouna AI is thinking…",unavail:"Sabouna AI service is currently unavailable. Project/data questions still work locally.",
+sampleBanner:"⚠️ Labeled generated sample data — not a real survey. Paste or upload your own cloud to analyze it.",vDegen:"⛔ Insufficient extent: points form a line or single point, so density and models are meaningless. Load a cloud with real horizontal extent.",chkExcl:n=>` · excluded (outside/void/rejected): ${n}`,profEmpty:"No points in this slice — move the slider or enlarge the cell",ptsWord:"pts",missingCls:"No class",belowBand:"<-0.3 m (below DTM)",fileBig:"File too large (40 MB limit) — split it or export a smaller XYZ.",fileErr:"Could not read the file.",staleNote:" (previous data still shown)",sampleNote:"Full sample analyzed; the paste box is intentionally empty so a truncated copy is never analyzed.",chips:["What is this project?","Explain the dashboard","What is my density?","Volume and cover?","How do I compute accuracy?"]}
+};
+const t=k=>T[lang][k];
+const ASPRS={0:["لم يُصنَّف بعد","Never classified"],1:["غير مصنّف","Unclassified"],2:["أرض","Ground"],3:["نبات منخفض","Low veg."],4:["نبات متوسط","Med. veg."],5:["نبات عالٍ","High veg."],6:["مبنى","Building"],7:["ضجيج منخفض","Low noise"],8:["نقطة مفتاحية","Key point"],9:["ماء","Water"],10:["سكة","Rail"],11:["سطح طريق","Road surface"],13:["سلك","Wire"],14:["سلك","Wire"],15:["برج نقل","Transmission tower"],17:["جسر","Bridge"],18:["ضجيج عالٍ","High noise"],19:["هيكل علوي","Overhead structure"],21:["ثلج","Snow"]};
+const CLASS_COLORS=["#94a3b8","#cbd5e1","#a16207","#4ade80","#22c55e","#15803d","#f97316","#ef4444","#eab308","#38bdf8","#78716c","#57534e","#a78bfa","#facc15","#facc15","#fb7185","#94a3b8","#f472b6","#dc2626","#818cf8","#e2e8f0","#f8fafc"];
+let pts=[],badLines=0,srcKind="",truncated=false,R=null;
+
+function parsePoints(text){
+ const lines=text.split(/\r\n|\r|\n/).filter(l=>l.trim().length&&!/^\s*(#|\/\/)/.test(l));
+ if(!lines.length)return null;
+ const delim=[",",";","\t","|"].map(d=>[d,lines[0].split(d).length]).sort((a,b)=>b[1]-a[1])[0];
+ const split=l=>delim[1]>1?l.split(delim[0]):l.trim().split(/\s+/);
+ const clean=v=>String(v).trim().replace(/^"+|"+$/g,"").trim();
+ const num=v=>{let x=clean(v);if(delim[0]===";")x=x.replace(",",".");
+   return /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(x)?parseFloat(x):NaN};
+ let idx={x:0,y:1,z:2,int:3,cls:4},start=0;
+ const head=split(lines[0]).map(h=>clean(h).toLowerCase().replace(/\s*\(.*\)\s*$/,""));
+ const isHeader=head.some(h=>/[a-z_]/.test(h))&&head.some(h=>["x","y","z","easting","northing","elevation","z_ref"].includes(h));
+ if(isHeader){
+   const find=names=>head.findIndex(h=>names.includes(h));
+   idx.x=find(["x","easting","east"]);idx.y=find(["y","northing","north"]);
+   idx.z=find(["z","z_ref","zref","reference","elevation","elev","height","altitude","h"]);
+   idx.int=find(["intensity","intens","i"]);idx.cls=find(["classification","class","cls","label","c"]);
+   if(idx.x<0||idx.y<0||idx.z<0)return null;
+   start=1;
+ }
+ const out=[];let bad=0,trunc=false;
+ for(let i=start;i<lines.length;i++){
+   const c=split(lines[i]);
+   const x=num(c[idx.x]??""),y=num(c[idx.y]??""),z=num(c[idx.z]??"");
+   if(![x,y,z].every(v=>isFinite(v)&&Math.abs(v)<=1e8)){bad++;continue}
+   if(out.length>=250000){trunc=true;break}
+   const inten=idx.int>=0&&c[idx.int]!=null?num(c[idx.int]):NaN;
+   const clsRaw=idx.cls>=0&&c[idx.cls]!=null?clean(c[idx.cls]):"";
+   const cls=/^[+-]?\d+$/.test(clsRaw)?parseInt(clsRaw,10):NaN;
+   out.push({x,y,z,i:isFinite(inten)?inten:null,c:isFinite(cls)?cls:null});
+ }
+ return{pts:out,bad,trunc};
+}
+function percentile(sorted,p){if(!sorted.length)return NaN;const i=(sorted.length-1)*p,lo=Math.floor(i),hi=Math.ceil(i);return sorted[lo]+(sorted[hi]-sorted[lo])*(i-lo)}
+function compute(){
+ if(!pts.length){R=null;render();return}
+ let work=pts,outCount=0;
+ if($("outliers").checked&&pts.length>=4){
+   const zsAll=pts.map(p=>p.z).sort((a,b)=>a-b);
+   const q1=percentile(zsAll,.25),q3=percentile(zsAll,.75),iqr=q3-q1;
+   if(iqr>0){work=pts.filter(p=>p.z>=q1-1.5*iqr&&p.z<=q3+1.5*iqr);outCount=pts.length-work.length}
+ }
+ let minX=1/0,maxX=-1/0,minY=1/0,maxY=-1/0,minZ=1/0,maxZ=-1/0,sumZ=0,intSum=0,intN=0,intMin=1/0,intMax=-1/0;
+ for(const p of work){minX=Math.min(minX,p.x);maxX=Math.max(maxX,p.x);minY=Math.min(minY,p.y);maxY=Math.max(maxY,p.y);minZ=Math.min(minZ,p.z);maxZ=Math.max(maxZ,p.z);sumZ+=p.z;if(p.i!=null){intSum+=p.i;intN++;intMin=Math.min(intMin,p.i);intMax=Math.max(intMax,p.i)}}
+ const W=maxX-minX,H=maxY-minY,area=W*H,degenerate=!(W>0&&H>0)||work.length<4;
+ let cell=Math.min(50,Math.max(.1,parseFloat($("cell").value)||1)),cellAdj=false;
+ let cols=Math.max(1,Math.ceil(W/cell)),rows=Math.max(1,Math.ceil(H/cell));
+ if(cols>400||rows>400){cell=Math.max(W/400,H/400)*1.000001;cols=Math.max(1,Math.ceil(W/cell));rows=Math.max(1,Math.ceil(H/cell));cellAdj=true}
+ const nCells=cols*rows,dtmLow=new Float64Array(nCells).fill(NaN),dtmGnd=new Float64Array(nCells).fill(NaN),dsm=new Float64Array(nCells).fill(NaN),cnt=new Uint32Array(nCells);
+ const cellOf=p=>{const cx=Math.min(cols-1,Math.floor((p.x-minX)/cell)),cy=Math.min(rows-1,Math.floor((p.y-minY)/cell));return cy*cols+cx};
+ for(const p of work){const k=cellOf(p);cnt[k]++;
+   if(isNaN(dtmLow[k])||p.z<dtmLow[k])dtmLow[k]=p.z;
+   if(p.c===2&&(isNaN(dtmGnd[k])||p.z<dtmGnd[k]))dtmGnd[k]=p.z;
+   if(isNaN(dsm[k])||p.z>dsm[k])dsm[k]=p.z;}
+ let filled=0,gndFilled=0;for(let k=0;k<nCells;k++){if(cnt[k])filled++;if(!isNaN(dtmGnd[k]))gndFilled++}
+ const useGround=gndFilled>=Math.max(1,filled*0.3);
+ const dtm=new Float64Array(nCells);
+ if(useGround){
+   // nearest-ground fill (multi-source BFS) so roof-only cells get terrain, not rooftop
+   const dist=new Int32Array(nCells).fill(-1),queue=[];
+   for(let k=0;k<nCells;k++){if(!isNaN(dtmGnd[k])){dtm[k]=dtmGnd[k];dist[k]=0;queue.push(k)}else dtm[k]=NaN}
+   for(let qi=0;qi<queue.length;qi++){const k=queue[qi],cx=k%cols,cy=(k/cols)|0;
+     for(const[nx,ny]of[[cx-1,cy],[cx+1,cy],[cx,cy-1],[cx,cy+1]]){
+       if(nx<0||ny<0||nx>=cols||ny>=rows)continue;const nk=ny*cols+nx;
+       if(dist[nk]<0){dist[nk]=dist[k]+1;dtm[nk]=dtm[k];queue.push(nk)}}}
+ }else for(let k=0;k<nCells;k++)dtm[k]=dtmLow[k];
+ const canopyT=Math.min(30,Math.max(.1,parseFloat($("canopy").value)||2));
+ let volume=0,coverCells=0,chmCells=0,maxChm=0;
+ for(let k=0;k<nCells;k++){if(cnt[k]&&!isNaN(dtm[k])&&!isNaN(dsm[k])){const chm=Math.max(0,dsm[k]-dtm[k]);volume+=chm*cell*cell;chmCells++;if(chm>canopyT)coverCells++;maxChm=Math.max(maxChm,chm)}}
+ const bands=[0,0,0,0,0],classCounts={};let hasClass=false,missingClass=0;
+ for(const p of work){const hag=p.z-dtm[cellOf(p)];p.hag=isFinite(hag)?hag:0;
+   if(p.hag<-0.3)bands[0]++;else if(p.hag<=0.3)bands[1]++;else if(p.hag<=2)bands[2]++;else if(p.hag<=5)bands[3]++;else bands[4]++;
+   if(p.c!=null){hasClass=true;classCounts[p.c]=(classCounts[p.c]||0)+1}else missingClass++}
+ const zs=work.map(p=>p.z).sort((a,b)=>a-b),mean=sumZ/work.length;
+ const variance=zs.reduce((s,z)=>s+(z-mean)*(z-mean),0)/work.length;
+ R={work,outCount,minX,maxX,minY,maxY,minZ,maxZ,W,H,area,cell,cellAdj,cols,rows,dtm,dsm,cnt,filled,voidPct:100*(1-filled/nCells),
+   density:degenerate?NaN:work.length/area,spacing:degenerate?NaN:Math.sqrt(area/work.length),degenerate,missingClass,gndPct:filled?100*gndFilled/filled:0,volume,coverPct:chmCells?100*coverCells/chmCells:0,maxChm,
+   mean,median:percentile(zs,.5),std:Math.sqrt(variance),p5:percentile(zs,.05),p95:percentile(zs,.95),
+   bands,classCounts,hasClass,useGround,intMean:intN?intSum/intN:NaN,intMin:intN?intMin:0,intMax:intN?intMax:1,canopyT};
+ render();
+}
+function colorScale(v,lo,hi){let f=hi>lo?(v-lo)/(hi-lo):.5;if(!isFinite(f))f=.5;f=Math.min(1,Math.max(0,f));
+ const stops=[[30,58,138],[8,145,178],[34,197,94],[234,179,8],[239,68,68]];
+ const x=f*(stops.length-1),i=Math.min(stops.length-2,Math.floor(x)),u=x-i;
+ const c=stops[i].map((a,j)=>Math.round(a+(stops[i+1][j]-a)*u));return`rgb(${c[0]},${c[1]},${c[2]})`}
+function drawMap(){
+ const cv=$("map"),ctx=cv.getContext("2d");ctx.clearRect(0,0,cv.width,cv.height);
+ ctx.fillStyle="#0a1020";ctx.fillRect(0,0,cv.width,cv.height);
+ if(!R){ctx.fillStyle="#9fb0d0";ctx.font="20px system-ui";ctx.textAlign="center";ctx.fillText(t("noData"),cv.width/2,cv.height/2);$("legMin").textContent="—";$("legMax").textContent="—";return}
+ const pad=36,sc=Math.min((cv.width-2*pad)/Math.max(R.W,1e-9),(cv.height-2*pad)/Math.max(R.H,1e-9));
+ const ox=(cv.width-R.W*sc)/2,oy=(cv.height-R.H*sc)/2;
+ const mode=$("colorMode").value;
+ let lo,hi,val;
+ if(mode==="hag"){lo=0;hi=Math.max(1,R.maxChm);val=p=>p.hag}
+ else if(mode==="int"){lo=R.intMin;hi=R.intMax;val=p=>p.i}
+ else if(mode==="class"){const cs=Object.keys(R.classCounts).map(Number);lo=cs.length?Math.min(...cs):0;hi=cs.length?Math.max(...cs):0;val=p=>p.c}
+ else{lo=R.minZ;hi=R.maxZ;val=p=>p.z}
+ const stride=Math.max(1,Math.ceil(R.work.length/30000)),r=R.work.length>8000?1.6:2.6;
+ for(let i=0;i<R.work.length;i+=stride){const p=R.work[i],v=val(p);
+   ctx.fillStyle=v==null?"#475569":mode==="class"?(CLASS_COLORS[v]||"#e2e8f0"):colorScale(v,lo,hi);
+   ctx.fillRect(ox+(p.x-R.minX)*sc-r/2,oy+(R.maxY-p.y)*sc-r/2,r,r);}
+ // profile line
+ const pos=parseFloat($("pos").value)/100;ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.setLineDash([7,5]);ctx.beginPath();
+ if($("axis").value==="x"){const y=oy+(1-pos)*R.H*sc;ctx.moveTo(ox,y);ctx.lineTo(ox+R.W*sc,y)}
+ else{const x=ox+pos*R.W*sc;ctx.moveTo(x,oy);ctx.lineTo(x,oy+R.H*sc)}
+ ctx.stroke();ctx.setLineDash([]);
+ const noMode=(mode==="int"&&!isFinite(R.intMean))||(mode==="class"&&!R.hasClass);
+ $("legMin").textContent=noMode?"—":fmt(lo,3);$("legMax").textContent=noMode?"—":fmt(hi,3);
+ $("legMode").textContent=$("colorMode").selectedOptions[0]?.textContent||"";
+}
+function drawHist(){
+ const cv=$("hist"),ctx=cv.getContext("2d");ctx.clearRect(0,0,cv.width,cv.height);ctx.fillStyle="#0a1020";ctx.fillRect(0,0,cv.width,cv.height);
+ if(!R){ctx.fillStyle="#9fb0d0";ctx.font="18px system-ui";ctx.textAlign="center";ctx.fillText(t("noData"),cv.width/2,cv.height/2);return}
+ const bins=new Array(24).fill(0),span=Math.max(R.maxZ-R.minZ,1e-9);
+ for(const p of R.work)bins[Math.min(23,Math.floor((p.z-R.minZ)/span*24))]++;
+ const mx=Math.max(...bins),bw=(cv.width-50)/24;
+ bins.forEach((b,i)=>{const h=(cv.height-60)*b/mx;ctx.fillStyle=colorScale(i,0,23);ctx.fillRect(28+i*bw,cv.height-34-h,bw-2,h)});
+ ctx.fillStyle="#9fb0d0";ctx.font="14px system-ui";ctx.textAlign="left";
+ ctx.fillText("max "+fmt(mx,0)+" · Δ "+fmt(span/24,2)+" m",28,20);
+ ctx.fillText(fmt(R.minZ)+" m",28,cv.height-12);
+ ctx.textAlign="right";ctx.fillText(fmt(R.maxZ)+" m",cv.width-20,cv.height-12);
+}
+function drawProfile(){
+ const cv=$("profile"),ctx=cv.getContext("2d");ctx.clearRect(0,0,cv.width,cv.height);ctx.fillStyle="#0a1020";ctx.fillRect(0,0,cv.width,cv.height);
+ if(!R)return;
+ const pos=parseFloat($("pos").value)/100,band=R.cell*2,horiz=$("axis").value==="x";
+ const center=horiz?R.minY+pos*R.H:R.minX+pos*R.W;
+ const slice=R.work.filter(p=>Math.abs((horiz?p.y:p.x)-center)<=band/2);
+ ctx.fillStyle="#9fb0d0";ctx.font="15px system-ui";ctx.textAlign="left";
+ ctx.fillText(fmt(slice.length,0)+" "+t("ptsWord")+" · "+(horiz?"Y=":"X=")+fmt(center,1)+" m · ±"+fmt(band/2,1)+" m",14,20);
+ if(!slice.length){ctx.textAlign="center";ctx.fillText(t("profEmpty"),cv.width/2,cv.height/2);return}
+ const span=horiz?R.W:R.H,zSpan=Math.max(R.maxZ-R.minZ,1e-9);
+ const stride=Math.max(1,Math.ceil(slice.length/6000));
+ for(let i=0;i<slice.length;i+=stride){const p=slice[i];
+   const d=(horiz?p.x-R.minX:p.y-R.minY)/span,z=(p.z-R.minZ)/zSpan;
+   ctx.fillStyle=colorScale(p.hag,0,Math.max(1,R.maxChm));
+   ctx.fillRect(28+d*(cv.width-50),cv.height-34-z*(cv.height-70),2.4,2.4);}
+ ctx.fillStyle="#9fb0d0";ctx.fillText(fmt(R.minZ)+" m",14,cv.height-12);
+ ctx.textAlign="right";ctx.fillText(fmt(R.maxZ)+" m",cv.width-14,cv.height-12);
+ ctx.fillText((horiz?"X":"Y")+" → "+fmt(horiz?R.maxX:R.maxY,1)+" m",cv.width-14,20);
+}
+function render(){
+ const dash=$("dash"),pctSign=lang==="ar"?"٪":"%";
+ const sb=$("sampleBanner");sb.style.display=srcKind==="srcSample"&&R?"block":"none";sb.textContent=t("sampleBanner");
+ const kpis=R?[
+  [t("kPoints"),fmt(R.work.length,0),Math.min(100,R.work.length/1000)],
+  [t("kDensity"),isFinite(R.density)?fmt(R.density):"—",isFinite(R.density)?Math.min(100,R.density*4):0],
+  [t("kSpacing"),isFinite(R.spacing)?fmt(R.spacing,3):"—",isFinite(R.spacing)?Math.max(4,100-R.spacing*30):0],
+  [t("kArea"),fmt(R.area,0),Math.min(100,R.area/100)],
+  [t("kZrange"),fmt(R.maxZ-R.minZ),Math.min(100,(R.maxZ-R.minZ)*4)],
+  [t("kVolume"),fmt(R.volume,0),Math.min(100,R.volume/50)],
+  [t("kCanopy"),fmt(R.coverPct,1)+pctSign,R.coverPct],
+  [t("kVoid"),fmt(R.voidPct,1)+pctSign,R.voidPct]
+ ]:[[t("kPoints"),"0",0],[t("kDensity"),"—",0],[t("kSpacing"),"—",0],[t("kArea"),"—",0],[t("kZrange"),"—",0],[t("kVolume"),"—",0],[t("kCanopy"),"—",0],[t("kVoid"),"—",0]];
+ dash.innerHTML=kpis.map((k,i)=>`<div class="kpi"><div class="v">${esc(k[1])}</div><div class="l">${esc(k[0])}</div><div class="bar"><i data-w="${Math.max(0,Math.min(100,k[2]))}" style="width:0%${i===7?";background:linear-gradient(90deg,var(--amb),var(--red))":""}"></i></div></div>`).join("");
+ requestAnimationFrame(()=>dash.querySelectorAll(".bar i").forEach(el=>el.style.width=el.dataset.w+"%"));
+ const v=$("verdict");
+ if(!R){v.className="verdict warn";v.textContent=t("vNone")}
+ else if(R.degenerate){v.className="verdict bad";v.textContent=t("vDegen")}
+ else if(R.density>=4&&R.voidPct<=25){v.className="verdict ok";v.textContent=t("vOk")}
+ else if(R.density>=1&&R.voidPct<=60){v.className="verdict warn";v.textContent=t("vWarn")}
+ else{v.className="verdict bad";v.textContent=t("vBad")}
+ drawMap();drawHist();drawProfile();
+ // class bars / bands
+ const cb=$("classBars");
+ if(R&&R.hasClass){
+   const entries=Object.entries(R.classCounts).sort((a,b)=>b[1]-a[1]);
+   if(R.missingClass)entries.push(["—",R.missingClass]);
+   cb.innerHTML=`<h3>${esc(t("clsTitle"))}</h3>`+entries.map(([c,n])=>{
+     const pct=100*n/R.work.length,name=c==="—"?t("missingCls"):(ASPRS[c]||["فئة "+c,"Class "+c])[lang==="ar"?0:1];
+     return`<div class="classbar"><span style="min-width:130px">${esc(c)} · ${esc(name)}</span><div class="track"><div class="fill" style="width:${pct}%;background:${c==="—"?"#475569":(CLASS_COLORS[+c]||"#e2e8f0")}"></div></div><span>${fmt(pct,1)}${pctSign}</span></div>`}).join("");
+ }else if(R){
+   const labels=[t("belowBand"),t("band1"),t("band2"),t("band3"),t("band4")];
+   cb.innerHTML=`<h3>${esc(t("bands"))}</h3><p class="hint">${esc(t("noClass"))}</p>`+R.bands.map((n,i)=>{
+     const pct=100*n/R.work.length;
+     return`<div class="classbar"><span style="min-width:130px">${esc(labels[i])}</span><div class="track"><div class="fill" style="width:${pct}%;background:${colorScale(i,0,4)}"></div></div><span>${fmt(pct,1)}${pctSign}</span></div>`}).join("");
+ }else cb.innerHTML="";
+ // stats
+ const st=$("statsTable");
+ if(R){
+   const rows=[[t("sMin"),fmt(R.minZ,3)+" m"],[t("sMax"),fmt(R.maxZ,3)+" m"],[t("sMean"),fmt(R.mean,3)+" m"],[t("sMedian"),fmt(R.median,3)+" m"],
+   [t("sStd"),fmt(R.std,3)+" m"],[t("sP5"),fmt(R.p5,3)+" m"],[t("sP95"),fmt(R.p95,3)+" m"],
+   [t("sGrid"),R.cols+" × "+R.rows+" · "+fmt(R.cell)+" m"],[t("sFilled"),fmt(R.filled,0)+" / "+fmt(R.cols*R.rows,0)],
+   [t("sDtmSrc"),R.useGround?t("sDtmGround")+" ("+fmt(R.gndPct,0)+pctSign+")":t("sDtmLow")],
+   [t("sIntMean"),isFinite(R.intMean)?fmt(R.intMean,1):"—"],[t("sOut"),fmt(R.outCount,0)]];
+   st.innerHTML="<table>"+rows.map(r=>`<tr><td>${esc(r[0])}</td><td class="num">${esc(r[1])}</td></tr>`).join("")+"</table>"+
+     (R.cellAdj?`<p class="hint">${esc(t("cellAdj")(R.cell))}</p>`:"");
+ }else st.innerHTML=`<p class="hint">${esc(t("noData"))}</p>`;
+}
+function loadData(text,src){
+ const parsed=parsePoints(text);
+ if(!parsed||!parsed.pts.length){$("parseInfo").innerHTML=`<span class="err">${esc(t("badParse"))}${pts.length?esc(t("staleNote")):""}</span>`;return}
+ pts=parsed.pts;badLines=parsed.bad;srcKind=src;truncated=parsed.trunc;$("chkOut").innerHTML="";
+ $("parseInfo").textContent=t("parsed")(pts.length,badLines,t(src))+(truncated?" "+t("trunc"):"");
+ compute();
+}
+function sampleData(){
+ let seed=1234567;const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648};
+ const lines=["x,y,z,intensity,classification"];
+ const ground=(x,y)=>10+0.02*x+1.2*Math.exp(-((x-30)**2+(y-25)**2)/300);
+ for(let i=0;i<9000;i++){const x=rnd()*80,y=rnd()*60;
+   if(x>48&&x<64&&y>30&&y<46)continue;
+   lines.push(`${x.toFixed(2)},${y.toFixed(2)},${(ground(x,y)+(rnd()-.5)*.08).toFixed(2)},${100+Math.floor(rnd()*40)},2`)}
+ for(let i=0;i<2600;i++){const x=48+rnd()*16,y=30+rnd()*16;
+   lines.push(`${x.toFixed(2)},${y.toFixed(2)},${(ground(56,38)+9+(rnd()-.5)*.1).toFixed(2)},${150+Math.floor(rnd()*60)},6`)}
+ const trees=[[14,44],[22,12],[36,48],[70,14],[72,50],[10,20]];
+ for(const[tx,ty]of trees)for(let i=0;i<420;i++){const a=rnd()*6.283,r=rnd()*3.2,x=tx+Math.cos(a)*r,y=ty+Math.sin(a)*r;
+   const z=ground(tx,ty)+2+ (1-r/3.2)*5.5+rnd()*1.2;
+   lines.push(`${x.toFixed(2)},${y.toFixed(2)},${z.toFixed(2)},${70+Math.floor(rnd()*50)},5`)}
+ return lines.join("\n");
+}
+function download(name,content,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([content],{type:type||"text/plain"}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+$("analyzeBtn").onclick=()=>loadData($("paste").value,"srcPaste");
+$("sampleBtn").onclick=()=>{$("paste").value="";loadData(sampleData(),"srcSample");$("parseInfo").textContent+=" · "+t("sampleNote")};
+$("file").onchange=e=>{const f=e.target.files[0];if(!f)return;
+ if(f.size>40*1024*1024){$("parseInfo").innerHTML=`<span class="err">${esc(t("fileBig"))}</span>`;return}
+ f.text().then(txt=>loadData(txt,"srcFile")).catch(()=>{$("parseInfo").innerHTML=`<span class="err">${esc(t("fileErr"))}</span>`})};
+let recomputeTimer=null;
+["cell","canopy"].forEach(id=>$(id).addEventListener("input",()=>{clearTimeout(recomputeTimer);recomputeTimer=setTimeout(()=>{$("chkOut").innerHTML="";compute()},300)}));
+$("outliers").addEventListener("change",()=>{$("chkOut").innerHTML="";compute()});
+$("colorMode").addEventListener("change",drawMap);
+$("axis").addEventListener("change",()=>{drawMap();drawProfile()});
+let sliderQueued=false;
+$("pos").addEventListener("input",()=>{if(sliderQueued)return;sliderQueued=true;requestAnimationFrame(()=>{sliderQueued=false;drawMap();drawProfile()})});
+function needData(){if(R)return true;$("parseInfo").innerHTML=`<span class="err">${esc(t("noData"))}</span>`;return false}
+$("pngBtn").onclick=()=>{if(!needData())return;const src=$("map"),cv=document.createElement("canvas");
+ cv.width=src.width;cv.height=src.height+64;const ctx=cv.getContext("2d");
+ ctx.fillStyle="#0a1020";ctx.fillRect(0,0,cv.width,cv.height);ctx.drawImage(src,0,0);
+ ctx.fillStyle="#eef3ff";ctx.font="bold 22px system-ui";ctx.textAlign="left";
+ ctx.fillText("Drone LiDAR Point Cloud Studio — Programmer Mortada / المبرمج مرتضى"+(srcKind==="srcSample"?" · SAMPLE":""),18,src.height+30);
+ ctx.font="18px system-ui";ctx.fillStyle="#9fb0d0";
+ ctx.fillText(($("colorMode").selectedOptions[0]?.textContent||"")+": "+$("legMin").textContent+" … "+$("legMax").textContent+" · "+fmt(R.work.length,0)+" pts",18,src.height+56);
+ const a=document.createElement("a");a.href=cv.toDataURL("image/png");a.download="lidar-map.png";a.click()};
+$("csvBtn").onclick=()=>{if(!needData())return;download("lidar-cleaned.csv",(srcKind==="srcSample"?"# source: labeled generated sample\n":"")+"x,y,z,intensity,classification,height_above_dtm\n"+R.work.map(p=>[p.x,p.y,p.z,p.i??"",p.c??"",p.hag.toFixed(3)].join(",")).join("\n"),"text/csv")};
+$("gridBtn").onclick=()=>{if(!needData())return;let s=(srcKind==="srcSample"?"# source: labeled generated sample\n":"")+"# sparse grid: missing col,row = void cell; row 0 = south (min Y)\ncol,row,center_x,center_y,dtm,dsm,chm,point_count\n";
+ for(let cy=0;cy<R.rows;cy++)for(let cx=0;cx<R.cols;cx++){const k=cy*R.cols+cx;if(!R.cnt[k])continue;
+  s+=[cx,cy,(R.minX+(cx+.5)*R.cell).toFixed(2),(R.minY+(cy+.5)*R.cell).toFixed(2),R.dtm[k].toFixed(3),R.dsm[k].toFixed(3),Math.max(0,R.dsm[k]-R.dtm[k]).toFixed(3),R.cnt[k]].join(",")+"\n"}
+ download("lidar-grid.csv",s,"text/csv")};
+$("jsonBtn").onclick=()=>{if(!needData())return;download("lidar-report.json",JSON.stringify({project:"Drone LiDAR Point Cloud Studio",by:"Programmer Mortada / المبرمج مرتضى",source:srcKind==="srcSample"?"labeled generated sample":"user data",generated_at:new Date().toISOString(),bounds:{min_x:R.minX,max_x:R.maxX,min_y:R.minY,max_y:R.maxY},points:R.work.length,density_pts_m2:R.density,spacing_m:R.spacing,area_m2:R.area,z_min:R.minZ,z_max:R.maxZ,z_mean:R.mean,cell_m:R.cell,grid:[R.cols,R.rows],void_pct:R.voidPct,volume_above_dtm_m3:R.volume,cover_pct:R.coverPct,cover_threshold_m:R.canopyT,dtm_source:R.useGround?"ASPRS 2 ground + nearest-ground fill ("+R.gndPct.toFixed(1)+"% ground cells)":"lowest point per cell (approximation)",z_median:R.median,z_std:R.std,z_p5:R.p5,z_p95:R.p95,max_chm_m:R.maxChm,outliers_excluded:R.outCount,rejected_lines:badLines,bands_above_dtm:{"<-0.3":R.bands[0],"-0.3..0.3":R.bands[1],"0.3..2":R.bands[2],"2..5":R.bands[3],">5":R.bands[4]},classes:R.classCounts,missing_class:R.missingClass},null,2),"application/json")};
+$("chkBtn").onclick=()=>{
+ const out=$("chkOut");
+ if(!R){out.innerHTML=`<span class="err">${esc(t("noData"))}</span>`;return}
+ const parsed=parsePoints($("chk").value);
+ if(!parsed||!parsed.pts.length){out.innerHTML=`<span class="err">${esc(t("badParse"))}</span>`;return}
+ const diffs=[];let excluded=parsed.bad;
+ for(const p of parsed.pts){
+   let cx=Math.floor((p.x-R.minX)/R.cell),cy=Math.floor((p.y-R.minY)/R.cell);
+   if(cx===R.cols&&p.x<=R.maxX)cx=R.cols-1;
+   if(cy===R.rows&&p.y<=R.maxY)cy=R.rows-1;
+   if(cx<0||cy<0||cx>=R.cols||cy>=R.rows){excluded++;continue}
+   const k=cy*R.cols+cx;if(!R.cnt[k]||!isFinite(R.dtm[k])){excluded++;continue}
+   diffs.push(R.dtm[k]-p.z);
+ }
+ if(!diffs.length){out.innerHTML=`<span class="err">${esc(t("chkNone"))}</span>`;return}
+ const rmse=Math.sqrt(diffs.reduce((s,d)=>s+d*d,0)/diffs.length);
+ const mae=diffs.reduce((s,d)=>s+Math.abs(d),0)/diffs.length;
+ const bias=diffs.reduce((s,d)=>s+d,0)/diffs.length;
+ let mx=0;for(const d of diffs)mx=Math.max(mx,Math.abs(d));
+ out.innerHTML=`<div class="verdict ${rmse<=0.15?"ok":rmse<=0.4?"warn":"bad"}">${esc(t("chkRes")(diffs.length,rmse,mae,bias,mx))}${excluded?esc(t("chkExcl")(excluded)):""}</div>`;
+};
+function applyLang(){
+ document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+ localStorage.setItem("lidar-lang",lang);
+ $("langBtn").textContent=lang==="ar"?"English":"العربية";
+ const map={badge:"badge",title:"title",subtitle:"subtitle",credit:"credit",dashTitle:"dashTitle",dashHint:"dashHint",
+ inputTitle:"inputTitle",inputHint:"inputHint",pasteLabel:"pasteLabel",analyzeBtn:"analyze",sampleBtn:"sample",uploadLabel:"upload",
+ cellLabel:"cellLabel",canopyLabel:"canopyLabel",colorLabel:"colorLabel",outlierLabel:"outlierLabel",mapTitle:"mapTitle",mapHint:"mapHint",
+ pngBtn:"png",csvBtn:"csv",gridBtn:"grid",jsonBtn:"json",histTitle:"histTitle",profTitle:"profTitle",profHint:"profHint",
+ axisLabel:"axisLabel",posLabel:"posLabel",statsTitle:"statsTitle",chkTitle:"chkTitle",chkHint:"chkHint",chkBtn:"chkBtn",howTitle:"howTitle",honest:"honest",sabSend:"send"};
+ for(const[id,k]of Object.entries(map))$(id).textContent=t(k);
+ $("howList").innerHTML=t("how").map(s=>`<li>${esc(s)}</li>`).join("");
+ const cm=$("colorMode"),prev=cm.value||"z";
+ cm.innerHTML=`<option value="z">${esc(t("cZ"))}</option><option value="hag">${esc(t("cHag"))}</option><option value="int">${esc(t("cInt"))}</option><option value="class">${esc(t("cClass"))}</option>`;
+ cm.value=prev;
+ const ax=$("axis"),prevA=ax.value||"x";
+ ax.innerHTML=`<option value="x">${esc(t("axisX"))}</option><option value="y">${esc(t("axisY"))}</option>`;ax.value=prevA;
+ $("sabInput").placeholder=t("askPh");
+ $("sabChips").innerHTML=t("chips").map(c=>`<button type="button">${esc(c)}</button>`).join("");
+ [...$("sabChips").children].forEach(b=>b.onclick=()=>askSab(b.textContent));
+ $("foot").innerHTML=`<div><b>${esc(t("foot"))}:</b> Instagram <a href="https://instagram.com/hd34" target="_blank" rel="noopener">@hd34</a> · ${esc(t("phone"))} <a href="tel:+17633422732" dir="ltr">+17633422732</a> · ${esc(t("phone"))} <a href="tel:+447576061496" dir="ltr">+447576061496</a></div><div>${esc(t("madeBy"))}</div>`;
+ $("chkOut").innerHTML="";
+ if(pts.length)$("parseInfo").textContent=t("parsed")(pts.length,badLines,t(srcKind))+(truncated?" "+t("trunc"):"");
+ render();
+}
+$("langBtn").onclick=()=>{lang=lang==="ar"?"en":"ar";applyLang()};
+// ---- Sabouna AI ----
+const sabHistory=[];
+function sabSay(text,who){const d=document.createElement("div");d.className="msg "+who;d.textContent=text;$("sabMsgs").appendChild(d);$("sabMsgs").scrollTop=1e9;return d}
+$("sabBtn").onclick=()=>{const p=$("sabPanel");p.classList.toggle("open");
+ if(p.classList.contains("open")&&!$("sabMsgs").children.length)
+  sabSay(lang==="ar"?"أهلاً! أنا صابونة AI 🔴 اسألني عن المشروع أو بيانات سحابة النقاط الحالية.":"Hi! I am Sabouna AI 🔴 Ask me about the project or your current point cloud data.","bot")};
+$("sabClose").onclick=()=>$("sabPanel").classList.remove("open");
+document.addEventListener("pointermove",e=>{
+ const b=$("sabBtn").getBoundingClientRect(),cx=b.left+b.width/2,cy=b.top+b.height/2;
+ const dx=e.clientX-cx,dy=e.clientY-cy,d=Math.max(1,Math.hypot(dx,dy));
+ $("sabBtn").style.setProperty("--px",(dx/d*3)+"px");$("sabBtn").style.setProperty("--py",(dy/d*3)+"px");
+});
+function localAnswer(q){
+ const s=q.toLowerCase(),ar=lang==="ar";
+ const has=(...ws)=>ws.some(w=>s.includes(w));
+ if(has("اسمك","من صنعك","من طورك","who made","your name","who are you"))
+  return ar?"أنا صابونة AI 🔴، وصنعني المبرمج مرتضى (Programmer Mortada)، وهو أيضاً صانع هذا المشروع.":"I am Sabouna AI 🔴, made by Programmer Mortada (المبرمج مرتضى), who also made this project.";
+ if(has("ما هذا","شنو هذا","what is this","about"))
+  return ar?"هذا «استوديو سحابة نقاط ليدار المسيّرات» من صنع المبرمج مرتضى: تحليل حقيقي لسحابة نقاط XYZ/CSV — كثافة وتباعد، شبكات DTM/DSM/CHM، حجم فوق التضاريس، غطاء نباتي، مقطع جانبي، ودقة نقاط تحقق RMSE. وأنا صابونة AI مساعدك هنا.":"This is Drone LiDAR Point Cloud Studio by Programmer Mortada: real XYZ/CSV point cloud analysis — density and spacing, DTM/DSM/CHM grids, volume above terrain, canopy cover, cross-section profile, and checkpoint RMSE accuracy. I am Sabouna AI, your assistant here.";
+ if(has("لوحة","مؤشر","dashboard","indicator"))
+  return ar?"لوحة التحكم تعرض 8 مؤشرات محسوبة من نقاطك: العدد، الكثافة (نقطة/م²)، التباعد، المساحة، مدى الارتفاع، الحجم فوق DTM، نسبة الغطاء فوق العتبة، ونسبة الخلايا الفارغة. الحكم أسفلها يلخّص جودة السحابة للاشتقاق.":"The dashboard shows 8 indicators computed from your points: count, density (pts/m²), spacing, area, elevation range, volume above DTM, cover above threshold, and void-cell %. The verdict below summarizes derivation quality.";
+ if(has("dtm","dsm","chm","نموذج"))
+  return ar?"DTM نموذج التضاريس (أرض مصنّفة ASPRS 2 إن توفرت بتغطية كافية، وإلا أدنى نقطة بالخلية كتقريب معلن)، DSM نموذج السطح (أعلى نقطة بالخلية)، وCHM = DSM − DTM وهو ارتفاع الأجسام فوق الأرض.":"DTM is the terrain model (classified ASPRS 2 ground when coverage suffices, otherwise a declared lowest-point approximation), DSM is the surface model (highest point per cell), and CHM = DSM − DTM, the height of objects above ground.";
+ if(has("كثافة","density","تباعد","spacing","نقاطي","points","بياناتي","data")){
+  if(!R)return ar?"لا توجد بيانات بعد — الصق سحابة نقاط أو حمّل العيّنة المعلَّمة وسأجيب من أرقامك الفعلية.":"No data yet — paste a point cloud or load the labeled sample and I will answer from your actual numbers.";
+  const lbl=srcKind==="srcSample"?(ar?"بيانات العيّنة المعلَّمة الحالية":"Current labeled sample data"):(ar?"بياناتك الحالية":"Your current data");
+  return ar?`${lbl}: ${fmt(R.work.length,0)} نقطة على ${fmt(R.area,0)} م²، الكثافة ${fmt(R.density)} نقطة/م²، التباعد ${fmt(R.spacing,3)} م، الارتفاع من ${fmt(R.minZ)} إلى ${fmt(R.maxZ)} م، والخلايا الفارغة ${fmt(R.voidPct,1)}٪.`
+           :`${lbl}: ${fmt(R.work.length,0)} points over ${fmt(R.area,0)} m², density ${fmt(R.density)} pts/m², spacing ${fmt(R.spacing,3)} m, elevation ${fmt(R.minZ)}–${fmt(R.maxZ)} m, void cells ${fmt(R.voidPct,1)}%.`;}
+ if(has("حجم","غطاء","volume","canopy","cover")){
+  if(!R)return ar?"حمّل بيانات أولاً وسأحسب الحجم والغطاء من شبكتك الفعلية.":"Load data first and I will compute volume and cover from your actual grid.";
+  return ar?`الحجم فوق DTM = ${fmt(R.volume,0)} م³ (مجموع CHM × مساحة الخلية)، والغطاء فوق عتبة ${fmt(R.canopyT)} م = ${fmt(R.coverPct,1)}٪ من الخلايا الممتلئة، وأعلى CHM = ${fmt(R.maxChm)} م.`
+           :`Volume above DTM = ${fmt(R.volume,0)} m³ (Σ CHM × cell area), cover above the ${fmt(R.canopyT)} m threshold = ${fmt(R.coverPct,1)}% of filled cells, max CHM = ${fmt(R.maxChm)} m.`;}
+ if(has("دقة","تحقق","rmse","accuracy","checkpoint"))
+  return ar?"الصق نقاط تحقق مساحية x,y,z_ref في قسم «دقة نقاط التحقق» وسأقارنها بارتفاع DTM في خلية كل نقطة وأعطيك RMSE وMAE والانحياز وأكبر خطأ. RMSE تحت 0.15م ممتاز عادة لليدار المسيّرات.":"Paste surveyed checkpoints x,y,z_ref in the Checkpoint Accuracy section; I compare each with its DTM cell height and report RMSE, MAE, bias and max error. RMSE under 0.15 m is typically excellent for drone LiDAR.";
+ if(has("استخدم","كيف","how","تصدير","export","las","laz"))
+  return ar?"صدّر XYZ/CSV بالمتر من برنامج الليدار (LAS/LAZ الثنائي غير مدعوم بالمتصفح)، الصقه أو ارفعه، اضبط الخلية والعتبة، افحص المقطع الجانبي، ثم صدّر النقاط النظيفة أو الشبكة أو تقرير JSON. بياناتك تبقى على جهازك.":"Export XYZ/CSV in meters from your LiDAR software (binary LAS/LAZ is not supported in the browser), paste or upload it, tune cell and threshold, inspect the profile, then export cleaned points, grid or JSON report. Your data stays on your device.";
+ return null;
+}
+async function askSab(q){
+ if(!q.trim())return;
+ sabSay(q,"me");
+ const local=localAnswer(q);
+ if(local){sabSay(local,"bot");return} // local project/data answers never leave the device
+ sabHistory.push({role:"user",content:q});
+ const wait=sabSay(t("thinking"),"bot");
+ try{
+  const ctrl=new AbortController();setTimeout(()=>ctrl.abort(),45000);
+  const r=await fetch("https://sabouna-ai-production.up.railway.app/api/assistant/chat",{method:"POST",headers:{"Content-Type":"application/json"},signal:ctrl.signal,body:JSON.stringify({message:q,project:"Drone LiDAR Point Cloud Studio",lang:lang,history:sabHistory.slice(-10)})});
+  const data=await r.json().catch(()=>({}));
+  const reply=data.reply||data.error||t("unavail");
+  wait.textContent=reply;sabHistory.push({role:"assistant",content:reply});
+ }catch(e){wait.textContent=t("unavail")}
+ $("sabMsgs").scrollTop=1e9;
+}
+$("sabForm").onsubmit=e=>{e.preventDefault();const v=$("sabInput").value;$("sabInput").value="";askSab(v)};
+applyLang();
+loadData(sampleData(),"srcSample");
+</script>
+</body>
+</html>
