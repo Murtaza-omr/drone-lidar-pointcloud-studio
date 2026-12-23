@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>استوديو سحابة نقاط ليدار المسيّرات | Drone LiDAR Point Cloud Studio</title>
-<meta name="description" content="Real drone LiDAR point cloud analysis in the browser: density, DTM/DSM/CHM grids, volume above terrain, canopy cover, checkpoint accuracy. By Programmer Mortada.">
+<meta name="description" content="Real drone LiDAR point cloud analysis in the browser: density, DTM/DSM/CHM grids, volume above terrain, canopy cover, checkpoint accuracy. By Developer Mortada.">
 <style>
 :root{--bg:#070b16;--panel:rgba(255,255,255,.06);--panel2:rgba(255,255,255,.09);--line:rgba(255,255,255,.14);--txt:#eef3ff;--mut:#9fb0d0;--acc:#22d3ee;--acc2:#a78bfa;--grn:#34d399;--amb:#fbbf24;--red:#fb7185;--r:18px}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
@@ -214,7 +214,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const fmt=(n,d=2)=>{if(!isFinite(n))return"—";return Number(n).toLocaleString("en-US",{maximumFractionDigits:d,minimumFractionDigits:0})};
 let lang=["ar","en"].includes(localStorage.getItem("lidar-lang"))?localStorage.getItem("lidar-lang"):"ar";
 const T={
-ar:{badge:"هندسة طائرات مسيّرة · Drone Engineering",title:"استوديو سحابة نقاط ليدار المسيّرات",subtitle:"حلّل سحابة نقاط ليدار حقيقية (XYZ/CSV) داخل متصفحك: كثافة النقاط، شبكات DTM وDSM وCHM، الحجم فوق التضاريس، الغطاء النباتي، ودقة نقاط التحقق — كلها محسوبة فعلياً من بياناتك، دون رفع أي ملف إلى خادم.",credit:"المبرمج مرتضى · Programmer Mortada",
+ar:{badge:"هندسة طائرات مسيّرة · Drone Engineering",title:"استوديو سحابة نقاط ليدار المسيّرات",subtitle:"حلّل سحابة نقاط ليدار حقيقية (XYZ/CSV) داخل متصفحك: كثافة النقاط، شبكات DTM وDSM وCHM، الحجم فوق التضاريس، الغطاء النباتي، ودقة نقاط التحقق — كلها محسوبة فعلياً من بياناتك، دون رفع أي ملف إلى خادم.",credit:"المطور مرتضى · Developer Mortada",
 dashTitle:"📡 لوحة التحكم الحية",dashHint:"مؤشرات محسوبة من سحابة النقاط الحالية وتتحدث مع كل تغيير. المساحة مساحة صندوق الإحاطة، والتباعد تقدير شبكة منتظمة √(المساحة/العدد)، وحكم الجودة إرشادي استدلالي.",
 kPoints:"عدد النقاط",kDensity:"الكثافة (نقطة/م²)",kSpacing:"تباعد النقاط (م)",kArea:"المساحة (م²)",kZrange:"مدى الارتفاع (م)",kVolume:"الحجم فوق DTM (م³)",kCanopy:"غطاء فوق العتبة ٪ (خلايا ممتلئة)",kVoid:"خلايا فارغة ٪",
 vNone:"حمّل سحابة نقاط أو جرّب العيّنة المعلَّمة لتبدأ التحليل الحقيقي.",vOk:"✅ كثافة جيدة وفراغات قليلة: السحابة مناسبة لاشتقاق DTM/DSM موثوق بهذه الخلية.",vWarn:"⚠️ راجع الكثافة أو الفراغات أو حجم الخلية قبل اعتماد النماذج المشتقة.",vBad:"⛔ كثافة منخفضة جداً أو فراغات كبيرة: النماذج المشتقة غير موثوقة بهذه البيانات/الخلية.",
@@ -230,7 +230,7 @@ statsTitle:"🧮 إحصائيات دقيقة",chkTitle:"🎯 دقة نقاط ا�
 chkBtn:"احسب الدقة",
 howTitle:"طريقة الاستخدام",how:["صدّر سحابة النقاط من برنامج الليدار بصيغة XYZ أو CSV بالمتر (x,y,z واختيارياً intensity,classification).","الصقها أو ارفع الملف ثم اضغط «حلّل النقاط» — أو جرّب العيّنة المعلَّمة أولاً.","اضبط حجم الخلية وعتبة الغطاء وتلوين الخريطة؛ لوحة التحكم والرسوم تتحدث فوراً.","حرّك شريحة المقطع الجانبي لفحص مبنى أو شجرة أو كومة مواد.","الصق نقاط التحقق لحساب RMSE، ثم صدّر النقاط النظيفة أو الشبكة أو التقرير."],
 honest:"صدق منهجي: DTM هنا تقريب «أدنى نقطة في الخلية» ما لم توجد نقاط أرض مصنّفة (ASPRS 2) بتغطية كافية فتُستخدم هي؛ وهو ليس تصنيف أرض احترافياً كاملاً. الحجم = مجموع (DSM−DTM)×مساحة الخلية. ملفات LAS/LAZ الثنائية غير مدعومة في المتصفح — صدّر XYZ/CSV من برنامجك. العيّنة بيانات تجريبية مولّدة ومعلَّمة بوضوح، وكل أرقامها محسوبة فعلياً منها.",
-foot:"للتواصل",phone:"هاتف",madeBy:"صُنع بواسطة المبرمج مرتضى · Programmer Mortada",
+foot:"للتواصل",phone:"هاتف",madeBy:"صُنع بواسطة المطور مرتضى · Developer Mortada",
 parsed:(n,bad,src)=>`تم تحليل ${fmt(n,0)} نقطة من ${src} · أسطر مرفوضة: ${fmt(bad,0)}`,srcPaste:"اللصق",srcFile:"الملف",srcSample:"العيّنة المعلَّمة",
 noData:"لا توجد نقاط صالحة بعد. الصق x,y,z أو حمّل العيّنة.",badParse:"تعذّر العثور على أعمدة x,y,z صالحة في البيانات. تحقق من الفواصل والأعمدة.",
 trunc:"تم اقتطاع البيانات عند 250,000 نقطة.",cellAdj:c=>`كُبّرت الخلية تلقائياً إلى ${fmt(c)} م لإبقاء الشبكة ضمن 400×400.`,
@@ -239,7 +239,7 @@ bands:"شرائح الارتفاع فوق DTM",band1:"≤0.3م (أرضي تقر�
 chkNone:"لا نقاط تحقق داخل خلايا DTM ممتلئة. تحقق من الإحداثيات ونظام الإسقاط.",chkRes:(n,rmse,mae,bias,max)=>`نقاط مقارَنة: ${n} · RMSE = ${fmt(rmse,3)} م · MAE = ${fmt(mae,3)} م · الانحياز = ${fmt(bias,3)} م · أكبر خطأ = ${fmt(max,3)} م`,
 askPh:"اسأل صابونة AI…",send:"إرسال",thinking:"صابونة AI تفكّر…",unavail:"خدمة صابونة AI غير متاحة حالياً. أسئلة المشروع والبيانات تعمل محلياً.",
 sampleBanner:"⚠️ بيانات عيّنة تجريبية مولّدة معلَّمة — ليست مسحاً حقيقياً. الصق أو ارفع سحابتك لتحليلها.",vDegen:"⛔ امتداد غير كافٍ: النقاط على خط أو نقطة واحدة، فالكثافة والنماذج غير ذات معنى. حمّل سحابة بامتداد أفقي حقيقي.",chkExcl:n=>` · مستبعدة (خارج/فارغة/مرفوضة): ${n}`,profEmpty:"لا نقاط في هذه الشريحة — حرّك المنزلق أو كبّر الخلية",ptsWord:"نقطة",missingCls:"بلا تصنيف",belowBand:"<-0.3م (تحت DTM)",fileBig:"الملف كبير جداً (الحد 40MB) — قسّمه أو صدّر XYZ أصغر.",fileErr:"تعذّرت قراءة الملف.",staleNote:" (البيانات السابقة ما تزال معروضة)",sampleNote:"عيّنة كاملة محلَّلة؛ صندوق اللصق فارغ عمداً حتى لا تُحلَّل نسخة مقتطعة.",chips:["ما هذا المشروع؟","اشرح لوحة التحكم","ما كثافة نقاطي؟","ما الحجم والغطاء؟","كيف أحسب الدقة؟"]},
-en:{badge:"Drone Engineering · هندسة طائرات مسيّرة",title:"Drone LiDAR Point Cloud Studio",subtitle:"Analyze a real LiDAR point cloud (XYZ/CSV) in your browser: point density, DTM/DSM/CHM grids, volume above terrain, canopy cover and checkpoint accuracy — all computed from your data, with no file uploaded to any server.",credit:"Programmer Mortada · المبرمج مرتضى",
+en:{badge:"Drone Engineering · هندسة طائرات مسيّرة",title:"Drone LiDAR Point Cloud Studio",subtitle:"Analyze a real LiDAR point cloud (XYZ/CSV) in your browser: point density, DTM/DSM/CHM grids, volume above terrain, canopy cover and checkpoint accuracy — all computed from your data, with no file uploaded to any server.",credit:"Developer Mortada · المطور مرتضى",
 dashTitle:"📡 Live Dashboard",dashHint:"Indicators computed from the current point cloud. Area is bounding-box area, spacing is a uniform-grid estimate √(area/count), and the quality verdict is heuristic guidance.",
 kPoints:"Points",kDensity:"Density (pts/m²)",kSpacing:"Point spacing (m)",kArea:"Area (m²)",kZrange:"Elevation range (m)",kVolume:"Volume above DTM (m³)",kCanopy:"Cover % (filled cells)",kVoid:"Void cells %",
 vNone:"Load a point cloud or try the labeled sample to start real analysis.",vOk:"✅ Good density and few voids: this cloud supports reliable DTM/DSM derivation at this cell size.",vWarn:"⚠️ Review density, voids or cell size before trusting the derived models.",vBad:"⛔ Very low density or large voids: derived models are unreliable with this data/cell size.",
@@ -255,7 +255,7 @@ statsTitle:"🧮 Detailed Statistics",chkTitle:"🎯 Checkpoint Accuracy",chkHin
 chkBtn:"Compute accuracy",
 howTitle:"How to use",how:["Export the point cloud from your LiDAR software as XYZ or CSV in meters (x,y,z and optional intensity,classification).","Paste or upload it and press “Analyze points” — or try the labeled sample first.","Adjust cell size, cover threshold and map coloring; the dashboard and charts update instantly.","Move the profile slice to inspect a building, tree or stockpile.","Paste checkpoints to compute RMSE, then export cleaned points, the grid, or the report."],
 honest:"Method honesty: the DTM here is a lowest-point-per-cell approximation unless classified ground points (ASPRS 2) cover enough cells, in which case they are used; it is not full professional ground classification. Volume = Σ(DSM−DTM)×cell area. Binary LAS/LAZ is not supported in the browser — export XYZ/CSV from your software. The sample is generated demo data, clearly labeled, and all its numbers are really computed from it.",
-foot:"Contact",phone:"Phone",madeBy:"Made by Programmer Mortada · المبرمج مرتضى",
+foot:"Contact",phone:"Phone",madeBy:"Made by Developer Mortada · المطور مرتضى",
 parsed:(n,bad,src)=>`Analyzed ${fmt(n,0)} points from ${src} · rejected lines: ${fmt(bad,0)}`,srcPaste:"paste",srcFile:"file",srcSample:"the labeled sample",
 noData:"No valid points yet. Paste x,y,z or load the sample.",badParse:"Could not find valid x,y,z columns. Check delimiters and columns.",
 trunc:"Data truncated at 250,000 points.",cellAdj:c=>`Cell auto-enlarged to ${fmt(c)} m to keep the grid within 400×400.`,
@@ -498,7 +498,7 @@ $("pngBtn").onclick=()=>{if(!needData())return;const src=$("map"),cv=document.cr
  cv.width=src.width;cv.height=src.height+64;const ctx=cv.getContext("2d");
  ctx.fillStyle="#0a1020";ctx.fillRect(0,0,cv.width,cv.height);ctx.drawImage(src,0,0);
  ctx.fillStyle="#eef3ff";ctx.font="bold 22px system-ui";ctx.textAlign="left";
- ctx.fillText("Drone LiDAR Point Cloud Studio — Programmer Mortada / المبرمج مرتضى"+(srcKind==="srcSample"?" · SAMPLE":""),18,src.height+30);
+ ctx.fillText("Drone LiDAR Point Cloud Studio — Developer Mortada / المطور مرتضى"+(srcKind==="srcSample"?" · SAMPLE":""),18,src.height+30);
  ctx.font="18px system-ui";ctx.fillStyle="#9fb0d0";
  ctx.fillText(($("colorMode").selectedOptions[0]?.textContent||"")+": "+$("legMin").textContent+" … "+$("legMax").textContent+" · "+fmt(R.work.length,0)+" pts",18,src.height+56);
  const a=document.createElement("a");a.href=cv.toDataURL("image/png");a.download="lidar-map.png";a.click()};
@@ -507,7 +507,7 @@ $("gridBtn").onclick=()=>{if(!needData())return;let s=(srcKind==="srcSample"?"# 
  for(let cy=0;cy<R.rows;cy++)for(let cx=0;cx<R.cols;cx++){const k=cy*R.cols+cx;if(!R.cnt[k])continue;
   s+=[cx,cy,(R.minX+(cx+.5)*R.cell).toFixed(2),(R.minY+(cy+.5)*R.cell).toFixed(2),R.dtm[k].toFixed(3),R.dsm[k].toFixed(3),Math.max(0,R.dsm[k]-R.dtm[k]).toFixed(3),R.cnt[k]].join(",")+"\n"}
  download("lidar-grid.csv",s,"text/csv")};
-$("jsonBtn").onclick=()=>{if(!needData())return;download("lidar-report.json",JSON.stringify({project:"Drone LiDAR Point Cloud Studio",by:"Programmer Mortada / المبرمج مرتضى",source:srcKind==="srcSample"?"labeled generated sample":"user data",generated_at:new Date().toISOString(),bounds:{min_x:R.minX,max_x:R.maxX,min_y:R.minY,max_y:R.maxY},points:R.work.length,density_pts_m2:R.density,spacing_m:R.spacing,area_m2:R.area,z_min:R.minZ,z_max:R.maxZ,z_mean:R.mean,cell_m:R.cell,grid:[R.cols,R.rows],void_pct:R.voidPct,volume_above_dtm_m3:R.volume,cover_pct:R.coverPct,cover_threshold_m:R.canopyT,dtm_source:R.useGround?"ASPRS 2 ground + nearest-ground fill ("+R.gndPct.toFixed(1)+"% ground cells)":"lowest point per cell (approximation)",z_median:R.median,z_std:R.std,z_p5:R.p5,z_p95:R.p95,max_chm_m:R.maxChm,outliers_excluded:R.outCount,rejected_lines:badLines,bands_above_dtm:{"<-0.3":R.bands[0],"-0.3..0.3":R.bands[1],"0.3..2":R.bands[2],"2..5":R.bands[3],">5":R.bands[4]},classes:R.classCounts,missing_class:R.missingClass},null,2),"application/json")};
+$("jsonBtn").onclick=()=>{if(!needData())return;download("lidar-report.json",JSON.stringify({project:"Drone LiDAR Point Cloud Studio",by:"Developer Mortada / المطور مرتضى",source:srcKind==="srcSample"?"labeled generated sample":"user data",generated_at:new Date().toISOString(),bounds:{min_x:R.minX,max_x:R.maxX,min_y:R.minY,max_y:R.maxY},points:R.work.length,density_pts_m2:R.density,spacing_m:R.spacing,area_m2:R.area,z_min:R.minZ,z_max:R.maxZ,z_mean:R.mean,cell_m:R.cell,grid:[R.cols,R.rows],void_pct:R.voidPct,volume_above_dtm_m3:R.volume,cover_pct:R.coverPct,cover_threshold_m:R.canopyT,dtm_source:R.useGround?"ASPRS 2 ground + nearest-ground fill ("+R.gndPct.toFixed(1)+"% ground cells)":"lowest point per cell (approximation)",z_median:R.median,z_std:R.std,z_p5:R.p5,z_p95:R.p95,max_chm_m:R.maxChm,outliers_excluded:R.outCount,rejected_lines:badLines,bands_above_dtm:{"<-0.3":R.bands[0],"-0.3..0.3":R.bands[1],"0.3..2":R.bands[2],"2..5":R.bands[3],">5":R.bands[4]},classes:R.classCounts,missing_class:R.missingClass},null,2),"application/json")};
 $("chkBtn").onclick=()=>{
  const out=$("chkOut");
  if(!R){out.innerHTML=`<span class="err">${esc(t("noData"))}</span>`;return}
@@ -570,9 +570,9 @@ function localAnswer(q){
  const s=q.toLowerCase(),ar=lang==="ar";
  const has=(...ws)=>ws.some(w=>s.includes(w));
  if(has("اسمك","من صنعك","من طورك","who made","your name","who are you"))
-  return ar?"أنا صابونة AI 🔴، وصنعني المبرمج مرتضى (Programmer Mortada)، وهو أيضاً صانع هذا المشروع.":"I am Sabouna AI 🔴, made by Programmer Mortada (المبرمج مرتضى), who also made this project.";
+  return ar?"أنا صابونة AI 🔴، وصنعني المطور مرتضى (Developer Mortada)، وهو أيضاً صانع هذا المشروع.":"I am Sabouna AI 🔴, made by Developer Mortada (المطور مرتضى), who also made this project.";
  if(has("ما هذا","شنو هذا","what is this","about"))
-  return ar?"هذا «استوديو سحابة نقاط ليدار المسيّرات» من صنع المبرمج مرتضى: تحليل حقيقي لسحابة نقاط XYZ/CSV — كثافة وتباعد، شبكات DTM/DSM/CHM، حجم فوق التضاريس، غطاء نباتي، مقطع جانبي، ودقة نقاط تحقق RMSE. وأنا صابونة AI مساعدك هنا.":"This is Drone LiDAR Point Cloud Studio by Programmer Mortada: real XYZ/CSV point cloud analysis — density and spacing, DTM/DSM/CHM grids, volume above terrain, canopy cover, cross-section profile, and checkpoint RMSE accuracy. I am Sabouna AI, your assistant here.";
+  return ar?"هذا «استوديو سحابة نقاط ليدار المسيّرات» من صنع المطور مرتضى: تحليل حقيقي لسحابة نقاط XYZ/CSV — كثافة وتباعد، شبكات DTM/DSM/CHM، حجم فوق التضاريس، غطاء نباتي، مقطع جانبي، ودقة نقاط تحقق RMSE. وأنا صابونة AI مساعدك هنا.":"This is Drone LiDAR Point Cloud Studio by Developer Mortada: real XYZ/CSV point cloud analysis — density and spacing, DTM/DSM/CHM grids, volume above terrain, canopy cover, cross-section profile, and checkpoint RMSE accuracy. I am Sabouna AI, your assistant here.";
  if(has("لوحة","مؤشر","dashboard","indicator"))
   return ar?"لوحة التحكم تعرض 8 مؤشرات محسوبة من نقاطك: العدد، الكثافة (نقطة/م²)، التباعد، المساحة، مدى الارتفاع، الحجم فوق DTM، نسبة الغطاء فوق العتبة، ونسبة الخلايا الفارغة. الحكم أسفلها يلخّص جودة السحابة للاشتقاق.":"The dashboard shows 8 indicators computed from your points: count, density (pts/m²), spacing, area, elevation range, volume above DTM, cover above threshold, and void-cell %. The verdict below summarizes derivation quality.";
  if(has("dtm","dsm","chm","نموذج"))

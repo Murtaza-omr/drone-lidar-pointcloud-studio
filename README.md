@@ -1,6 +1,6 @@
 # استوديو سحابة نقاط ليدار المسيّرات | Drone LiDAR Point Cloud Studio
 
-**المبرمج مرتضى · Programmer Mortada** — هندسة طائرات مسيّرة | Drone Engineering
+**المطور مرتضى · Developer Mortada** — هندسة طائرات مسيّرة | Drone Engineering
 
 🔗 المعاينة الحية | Live preview: https://murtaza-omr.github.io/drone-lidar-pointcloud-studio/
 
@@ -57,4 +57,4 @@ The lowest-point DTM is not full professional ground classification; volume = Σ
 - Phone: [+17633422732](tel:+17633422732) · [+447576061496](tel:+447576061496)
 - المنصة | Platform: https://murtaza-omr.github.io/
 
-**المبرمج مرتضى / Programmer Mortada**
+**المطور مرتضى / Developer Mortada**
